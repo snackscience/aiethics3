@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>수업 속 인공지능 윤리 · 핵심요건 이해하기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{
+  --paper:#F6F4FB; --card:#FFFFFF; --ink:#241E38; --sub:#6E6788;
+  --violet:#5B34C9; --violet-deep:#43249C; --violet-soft:#EEE9FB;
+  --teal:#0B9E8C; --teal-soft:#E3F6F3; --teal-deep:#0A6E62;
+  --plum:#A6256E; --plum-soft:#FAE8F2; --plum-deep:#7A1B52;
+  --line:#E5E0F0;
+  --radius:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;
+  background:var(--paper); color:var(--ink); line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:40px 20px 80px}
+
+/* ===== header ===== */
+.eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--violet);
+  background:var(--violet-soft);padding:6px 14px;border-radius:999px;margin-bottom:14px}
+h1{font-size:clamp(28px,5vw,40px);font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.subtitle{font-size:clamp(15px,2.5vw,18px);color:var(--sub);margin-top:8px;font-weight:500}
+
+/* ===== progress ===== */
+.progress{display:flex;gap:8px;margin:32px 0 36px;flex-wrap:wrap}
+.pstep{flex:1;min-width:130px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;
+  padding:10px 14px;font-size:13px;font-weight:600;color:var(--sub);display:flex;align-items:center;gap:8px;transition:.25s}
+.pstep .pnum{width:24px;height:24px;border-radius:50%;background:var(--line);color:var(--sub);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.pstep.active{border-color:var(--violet);color:var(--violet-deep);box-shadow:0 4px 14px rgba(91,52,201,.12)}
+.pstep.active .pnum{background:var(--violet);color:#fff}
+.pstep.done{border-color:var(--teal);color:var(--teal)}
+.pstep.done .pnum{background:var(--teal);color:#fff}
+
+/* ===== common ===== */
+.page{display:none;animation:fadein .35s ease}
+.page.show{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.step-label{font-size:14px;font-weight:800;color:var(--violet);letter-spacing:.06em;margin-bottom:6px}
+h2{font-size:clamp(21px,3.5vw,26px);font-weight:800;letter-spacing:-.01em;margin-bottom:6px}
+.guide{color:var(--sub);font-size:15px;margin-bottom:24px}
+.guide b{color:var(--ink)}
+
+/* ===== step1 cards ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px}
+@media(max-width:840px){.grid{grid-template-columns:1fr}}
+.req{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);
+  padding:20px;cursor:pointer;transition:.2s;position:relative;user-select:none}
+.req:hover{border-color:#C9BCEF;transform:translateY(-2px)}
+.req.on{border-color:var(--violet);background:linear-gradient(0deg,var(--violet-soft),#fff 70%);
+  box-shadow:0 8px 22px rgba(91,52,201,.14)}
+.req-top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.req-num{width:38px;height:38px;border-radius:50%;border:2.5px solid var(--violet);color:var(--violet);
+  display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0;transition:.2s}
+.req.on .req-num{background:var(--violet);color:#fff}
+.req-name{font-size:19px;font-weight:800}
+.req-mean{font-size:14px;color:var(--sub)}
+.req-check{position:absolute;top:16px;right:18px;width:26px;height:26px;border-radius:50%;
+  border:2px solid var(--line);display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:900;color:transparent;transition:.2s}
+.req.on .req-check{background:var(--teal);border-color:var(--teal);color:#fff}
+.count-bar{position:sticky;bottom:16px;margin-top:28px;background:var(--ink);color:#fff;border-radius:999px;
+  padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 10px 26px rgba(36,30,56,.28)}
+.count-bar span{font-size:15px;font-weight:600}
+.count-bar b{color:#BFA8FF}
+
+/* ===== buttons ===== */
+.btn{border:none;border-radius:999px;padding:13px 30px;font-size:15px;font-weight:800;cursor:pointer;
+  font-family:inherit;transition:.2s;letter-spacing:-.01em}
+.btn-primary{background:var(--violet);color:#fff}
+.btn-primary:hover{background:var(--violet-deep)}
+.btn-primary:disabled{background:#C9C3DB;cursor:not-allowed}
+.btn-ghost{background:transparent;color:var(--sub);border:1.5px solid var(--line)}
+.btn-ghost:hover{border-color:var(--sub)}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-teal:hover{filter:brightness(.92)}
+.nav-row{display:flex;justify-content:space-between;margin-top:34px;gap:12px;flex-wrap:wrap}
+
+/* ===== step2 ===== */
+.block{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:24px;margin-bottom:18px}
+.block-head{display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+.block-head .req-num{width:32px;height:32px;font-size:14px;background:var(--violet);color:#fff;border-color:var(--violet)}
+.block-head .req-name{font-size:18px}
+.pick-state{margin-left:auto;font-size:13px;font-weight:700;color:var(--sub);background:var(--paper);
+  padding:4px 12px;border-radius:999px}
+.pick-state.ok{color:var(--teal);background:var(--teal-soft)}
+.block .hint{font-size:13.5px;color:var(--sub);margin-bottom:14px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;
+  padding:13px 16px;margin-bottom:9px;cursor:pointer;transition:.15s;font-size:15px;user-select:none}
+.opt:hover{border-color:#C9BCEF;background:#FBFAFE}
+.opt.on{border-color:var(--teal);background:var(--teal-soft);font-weight:600}
+.opt.dim{opacity:.45;pointer-events:none}
+.opt-box{width:22px;height:22px;border-radius:6px;border:2px solid #CFC9E0;flex-shrink:0;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:transparent;transition:.15s}
+.opt.on .opt-box{background:var(--teal);border-color:var(--teal);color:#fff}
+
+/* ===== step3 ===== */
+.pledge-card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:26px;margin-bottom:18px}
+.pledge-card h3{font-size:17px;font-weight:800;margin-bottom:4px}
+.pledge-card .hint{font-size:13.5px;color:var(--sub);margin-bottom:14px}
+.popt.on{border-color:var(--plum);background:var(--plum-soft)}
+.popt.on .opt-box{background:var(--plum);border-color:var(--plum)}
+textarea,input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:13px 16px;
+  font-family:inherit;font-size:15px;color:var(--ink);background:#FDFCFF;transition:.15s;resize:vertical}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--plum);box-shadow:0 0 0 3px rgba(166,37,110,.1)}
+textarea{min-height:90px}
+.name-row{display:flex;gap:12px;flex-wrap:wrap}
+.name-row>div{flex:1;min-width:200px}
+label{display:block;font-size:13.5px;font-weight:700;margin-bottom:7px;color:var(--ink)}
+
+/* =====================================================
+   STEP 4 — A4 다짐서 (210mm × 297mm = 794 × 1123 px @96dpi)
+   ===================================================== */
+.sheet-viewport{display:flex;justify-content:center;overflow:visible}
+.sheet-scaler{transform-origin:top center}
+.sheet{
+  width:794px; min-height:1123px; background:#fff;
+  padding:60px 64px 52px;
+  box-shadow:0 18px 50px rgba(36,30,56,.16);
+  display:flex; flex-direction:column;
+  position:relative;
+}
+/* 상단 컬러 라인 + 코너 프레임 */
+.sheet::before{content:"";position:absolute;top:0;left:0;right:0;height:10px;
+  background:linear-gradient(90deg,var(--violet) 0 34%,var(--teal) 34% 67%,var(--plum) 67% 100%)}
+.a4-frame{position:absolute;inset:26px;border:1px solid var(--line);pointer-events:none}
+
+.a4-head{text-align:center;padding-bottom:24px;margin-bottom:26px;border-bottom:2px solid var(--ink)}
+.a4-eyebrow{font-size:12px;font-weight:800;letter-spacing:.28em;color:var(--violet);margin-bottom:10px}
+.a4-title{font-size:34px;font-weight:800;letter-spacing:.04em;line-height:1.3}
+.a4-sub{font-size:13.5px;color:var(--sub);margin-top:8px;font-weight:500}
+
+.a4-sec{margin-bottom:24px}
+.a4-sec-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.a4-sec-head .tag{font-size:12px;font-weight:800;color:#fff;background:var(--ink);
+  padding:4px 12px;border-radius:4px;letter-spacing:.08em;flex-shrink:0}
+.a4-sec-head .t{font-size:16.5px;font-weight:800;letter-spacing:-.01em}
+.a4-sec-head::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.a4-badges{display:flex;flex-wrap:wrap;gap:8px}
+.a4-badge{border:1.5px solid var(--violet);color:var(--violet-deep);font-size:13.5px;font-weight:700;
+  padding:6px 14px;border-radius:999px;background:var(--violet-soft)}
+
+.a4-group{margin-bottom:12px;break-inside:avoid}
+.a4-group-name{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:800;margin-bottom:6px}
+.a4-group-name .n{width:22px;height:22px;border-radius:50%;background:var(--violet);color:#fff;
+  font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.a4-act{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.55;
+  margin:4px 0 4px 30px;color:#2E2846}
+.a4-act::before{content:"✓";color:var(--teal);font-weight:900;flex-shrink:0}
+
+.a4-pledge{font-size:14px;font-weight:600;line-height:1.65;color:var(--plum-deep);
+  border-left:3.5px solid var(--plum);background:var(--plum-soft);
+  padding:9px 16px;border-radius:0 8px 8px 0;margin-bottom:8px;break-inside:avoid}
+
+.a4-foot{margin-top:auto;padding-top:22px;border-top:1.5px dashed var(--line);
+  display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.a4-date{font-size:13.5px;color:var(--sub);font-weight:600}
+.a4-sign{text-align:right}
+.a4-sign .school{font-size:13px;color:var(--sub);margin-bottom:2px}
+.a4-sign .who{font-size:18px;font-weight:800;letter-spacing:.06em}
+.a4-sign .who small{font-size:12.5px;color:var(--sub);font-weight:600;margin-left:10px}
+
+.result-actions{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap;justify-content:center}
+.png-hint{text-align:center;font-size:13px;color:var(--sub);margin-top:12px}
+
+/* ===== PNG 미리보기 오버레이 (다운로드 차단 환경 대비) ===== */
+.overlay{position:fixed;inset:0;background:rgba(24,19,40,.72);z-index:200;display:none;
+  align-items:flex-start;justify-content:center;padding:30px 16px;overflow:auto}
+.overlay.show{display:flex}
+.overlay-panel{background:#fff;border-radius:18px;padding:22px;max-width:640px;width:100%;text-align:center}
+.overlay-panel h3{font-size:17px;font-weight:800;margin-bottom:6px}
+.overlay-panel p{font-size:13.5px;color:var(--sub);margin-bottom:14px}
+.overlay-panel img{width:100%;border:1px solid var(--line);border-radius:10px;margin-bottom:16px}
+.overlay-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);
+  color:#fff;padding:12px 26px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;transition:.35s;z-index:300}
+.toast.show{transform:translateX(-50%);opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">AI·디지털 교육 연수</span>
+  <h1>수업 속 인공지능 윤리</h1>
+  <p class="subtitle">인공지능 윤리 10대 핵심요건 이해하기 — 나의 수업에서 실천할 윤리 요건을 찾아봅시다.</p>
+</header>
+
+<div class="progress" id="progress">
+  <div class="pstep" data-p="1"><span class="pnum">1</span>핵심요건 선택</div>
+  <div class="pstep" data-p="2"><span class="pnum">2</span>실천 내용 선택</div>
+  <div class="pstep" data-p="3"><span class="pnum">3</span>실천 다짐</div>
+  <div class="pstep" data-p="4"><span class="pnum">4</span>나의 다짐서</div>
+</div>
+
+<!-- ================= STEP 1 ================= -->
+<section class="page" id="page1">
+  <div class="step-label">STEP 1</div>
+  <h2>수업에서 강조하고 싶은 핵심요건을 선택해 보세요</h2>
+  <p class="guide">인공지능 윤리 <b>10대 핵심요건</b> 중 선생님의 수업에서 특히 강조하고 싶은 요건을 자유롭게 체크해 봅시다. (여러 개 선택 가능)</p>
+  <div class="grid" id="reqGrid"></div>
+  <div class="count-bar">
+    <span id="countText">선택한 핵심요건 <b>0개</b></span>
+    <button class="btn btn-primary" id="toStep2" disabled>다음 단계로 →</button>
+  </div>
+</section>
+
+<!-- ================= STEP 2 ================= -->
+<section class="page" id="page2">
+  <div class="step-label">STEP 2</div>
+  <h2>수업 시간에 반영하고 싶은 실천 내용을 선택해 보세요</h2>
+  <p class="guide">선택한 핵심요건별로 실천 내용이 제시됩니다. 요건마다 <b>1~2가지</b>를 선택해 주세요.</p>
+  <div id="optArea"></div>
+  <div class="nav-row">
+    <button class="btn btn-ghost" onclick="go(1)">← 이전</button>
+    <button class="btn btn-primary" id="toStep3" disabled>다음 단계로 →</button>
+  </div>
+</section>
+
+<!-- ================= STEP 3 ================= -->
+<section class="page" id="page3">
+  <div class="step-label">STEP 3</div>
+  <h2>인공지능 윤리 실천 다짐</h2>
+  <p class="guide">아래 다짐 문장 중 마음에 드는 것을 선택하거나, 나만의 다짐을 직접 적어 봅시다.</p>
+
+  <div class="pledge-card">
+    <h3>다짐 문장 선택</h3>
+    <p class="hint">여러 개 선택할 수 있어요.</p>
+    <div id="pledgeOpts"></div>
+  </div>
+
+  <div class="pledge-card">
+    <h3>나만의 다짐 쓰기 <span style="font-weight:500;color:var(--sub);font-size:13px">(선택)</span></h3>
+    <textarea id="customPledge" placeholder="예) 나는 AI를 활용할 때 학생들이 스스로 판단하는 힘을 기를 수 있도록 돕겠습니다."></textarea>
+  </div>
+
+  <div class="pledge-card">
+    <div class="name-row">
+      <div>
+        <label for="userName">이름 (선택)</label>
+        <input type="text" id="userName" placeholder="예) 진○○">
+      </div>
+      <div>
+        <label for="userSchool">소속 (선택)</label>
+        <input type="text" id="userSchool" placeholder="예) ○○중학교">
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-ghost" onclick="go(2)">← 이전</button>
+    <button class="btn btn-primary" id="toStep4" disabled>다짐서 만들기 →</button>
+  </div>
+</section>
+
+<!-- ================= STEP 4 : A4 다짐서 ================= -->
+<section class="page" id="page4">
+  <div class="step-label">STEP 4</div>
+  <h2>나의 인공지능 윤리 실천 다짐서</h2>
+  <p class="guide">A4 규격으로 디자인된 다짐서입니다. <b>PNG로 저장</b>해 연수 자료나 게시물로 활용해 보세요.</p>
+
+  <div class="sheet-viewport">
+    <div class="sheet-scaler" id="sheetScaler">
+      <div class="sheet" id="sheet">
+        <div class="a4-frame"></div>
+
+        <div class="a4-head">
+          <div class="a4-eyebrow">AI ETHICS IN MY CLASSROOM</div>
+          <div class="a4-title">인공지능 윤리 실천 다짐서</div>
+          <div class="a4-sub">수업 속 인공지능 윤리 · 인공지능 윤리 10대 핵심요건 이해하기</div>
+        </div>
+
+        <div class="a4-sec">
+          <div class="a4-sec-head"><span class="tag">01</span><span class="t">내가 강조하고 싶은 핵심요건</span></div>
+          <div class="a4-badges" id="certBadges"></div>
+        </div>
+
+        <div class="a4-sec">
+          <div class="a4-sec-head"><span class="tag">02</span><span class="t">수업 시간에 반영할 실천 내용</span></div>
+          <div id="certActs"></div>
+        </div>
+
+        <div class="a4-sec">
+          <div class="a4-sec-head"><span class="tag">03</span><span class="t">나의 실천 다짐</span></div>
+          <div id="certPledges"></div>
+        </div>
+
+        <div class="a4-foot">
+          <div class="a4-date" id="certDate"></div>
+          <div class="a4-sign">
+            <div class="school" id="certSchool"></div>
+            <div class="who"><span id="certName"></span><small>(서명)</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-actions">
+    <button class="btn btn-teal" onclick="savePNG()">🖼️ PNG로 저장</button>
+    <button class="btn btn-ghost" onclick="go(3)">← 수정하기</button>
+    <button class="btn btn-ghost" onclick="resetAll()">처음부터 다시</button>
+  </div>
+  <p class="png-hint">PNG 저장이 되지 않는 환경에서는 미리보기 창의 이미지를 길게 누르거나(모바일), 마우스 오른쪽 버튼(PC)으로 저장할 수 있어요.</p>
+</section>
+
+</div>
+
+<!-- PNG 미리보기 오버레이 -->
+<div class="overlay" id="pngOverlay">
+  <div class="overlay-panel">
+    <h3>다짐서 이미지가 완성되었어요</h3>
+    <p>자동 다운로드가 되지 않았다면, 아래 이미지를 <b>길게 누르거나 마우스 오른쪽 버튼</b>으로 저장하세요.</p>
+    <img id="pngPreview" alt="인공지능 윤리 실천 다짐서 미리보기">
+    <div class="overlay-actions">
+      <a class="btn btn-teal" id="pngDownload" download="인공지능_윤리_실천_다짐서.png">⬇️ 다시 다운로드</a>
+      <button class="btn btn-ghost" onclick="closeOverlay()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DATA ================= */
+const REQS=[
+{num:"①",name:"인권 보장",mean:"모든 학습자의 존엄성과 자기결정권을 존중해요.",
+ opts:["AI 추천 과제 외에 학생이 스스로 주제를 선택할 기회 제공하기",
+ "\"AI의 추천은 참고일 뿐\"임을 수업 시작 시 안내하기",
+ "AI 진단 결과를 학생 서열화나 낙인에 사용하지 않기",
+ "AI 분석 결과에 학생이 이의를 제기할 수 있는 통로 마련하기",
+ "학습 속도와 방법에 대한 선택권을 학생에게 주기",
+ "AI 도구 사용 여부 자체를 학생이 선택할 수 있게 하기",
+ "AI 활용 수업에서 소외되는 학생이 없는지 수시로 살피기"]},
+{num:"②",name:"프라이버시 보호",mean:"개인정보와 사생활을 안전하게 보호해요.",
+ opts:["AI 입력 전 '개인정보 점검 시간'을 수업 루틴으로 운영하기",
+ "이름 대신 '학생 A'처럼 가명으로 바꿔 입력하도록 지도하기",
+ "얼굴 사진·목소리 등 생체정보 업로드 금지 규칙 세우기",
+ "AI 도구의 개인정보 처리방침을 학생과 함께 읽어보기",
+ "친구의 개인정보를 대신 입력하지 않도록 지도하기",
+ "학급 공용 계정 사용 후 대화 기록 정리하는 습관 만들기",
+ "가정통신문으로 AI 활용 계획과 개인정보 보호 방침 안내하기"]},
+{num:"③",name:"다양성 존중",mean:"다양한 문화와 가치, 관점을 존중해요.",
+ opts:["AI 답변 속 성별·국가·문화 편향 찾아보기 활동하기",
+ "AI가 제시하지 않은 다른 문화권의 사례를 추가로 탐색하게 하기",
+ "여러 AI 도구의 답변을 비교하며 차이 발견하기",
+ "\"이 답변에서 누가 빠져 있을까?\" 질문을 습관화하기",
+ "편향된 답변을 발견하면 학급 전체 토의로 연결하기",
+ "다양한 관점의 자료 출처 목록을 함께 제공하기",
+ "장애·연령·문화 등 다양한 처지를 고려한 질문(프롬프트) 만들어 보게 하기"]},
+{num:"④",name:"침해금지",mean:"타인의 권리와 명예를 침해하지 않아요.",
+ opts:["친구의 얼굴·이름을 허락 없이 합성하지 않기 규칙 정하기",
+ "초상권·저작권 개념을 활동 전에 미리 지도하기",
+ "이미지 생성 시 실존 인물을 사용하지 않기로 약속하기",
+ "저작물 활용 시 출처를 표기하도록 지도하기",
+ "딥페이크·합성 기술의 위험성을 사례로 다루기",
+ "권리 침해 발견 시 신고·삭제 절차를 안내하기",
+ "결과물을 게시·공유하기 전 타인에게 상처를 주지 않는지 점검하게 하기"]},
+{num:"⑤",name:"공공성",mean:"사회 전체의 이익을 함께 고려해요.",
+ opts:["\"우리 학교·지역에도 적합할까?\"라는 질문으로 AI 제안 검토하기",
+ "AI 제안이 사회적 약자에게 미칠 영향을 생각해 보게 하기",
+ "AI 활용 결과가 모두에게 이로운지 모둠 토의하기",
+ "공동체 관점의 평가 기준(체크리스트)을 제공하기",
+ "좋은 결과물을 학급·학교 전체와 공유하는 문화 만들기",
+ "AI로 해결할 우리 동네·학교의 문제 찾기 프로젝트 운영하기",
+ "AI 활용 결과물의 사회적 영향(좋은 점·걱정되는 점)을 발표하게 하기"]},
+{num:"⑥",name:"연대성",mean:"함께 배우고 협력하는 문화를 지향해요.",
+ opts:["AI 질문하기·검증하기·발표하기 등 모둠 역할 나누기",
+ "AI 활용 팁과 좋은 프롬프트를 서로 공유하는 시간 운영하기",
+ "한 명이 독점하지 않도록 기기 순환 규칙 정하기",
+ "AI 결과를 모둠 토의로 함께 검증하게 하기",
+ "AI 활용이 어려운 친구를 돕는 짝 활동 운영하기",
+ "모둠별 AI 활용 결과를 학급 전체와 공유하는 시간 갖기",
+ "AI 활용 학급 약속을 학생들과 함께 만들기"]},
+{num:"⑦",name:"데이터 관리",mean:"데이터를 정확하고 안전하게 관리해요.",
+ opts:["자료 입력 전 출처 확인 체크리스트 활용하기",
+ "신뢰할 수 있는 자료 출처 목록을 학생에게 제공하기",
+ "수집한 데이터의 정리·보관 규칙을 함께 정하기",
+ "불필요해진 데이터는 삭제하는 습관 지도하기",
+ "데이터가 정확한지 검증하는 활동 운영하기",
+ "AI가 인용한 자료의 원문(출처)을 직접 찾아 확인하게 하기",
+ "설문·실험 데이터 수집 시 동의를 구하는 절차 지도하기"]},
+{num:"⑧",name:"책임성",mean:"AI 활용 결과의 최종 책임은 사람이 가져요.",
+ opts:["AI 답변을 교과서·공신력 있는 자료와 비교해 검증하게 하기",
+ "제출 전 스스로 확인하고 수정하는 단계 두기",
+ "\"최종 판단과 책임은 나에게 있다\" 서약 활동하기",
+ "오류를 발견하고 수정한 과정을 기록하게 하기",
+ "AI 결과물을 그대로 제출하지 않기 기준 안내하기",
+ "AI 활용 과제에 자기 점검표(체크리스트)를 첨부하게 하기",
+ "AI 오류로 생긴 실제 문제 상황을 사례로 토의하기"]},
+{num:"⑨",name:"안전성",mean:"AI 활용으로 생길 수 있는 위험을 예방해요.",
+ opts:["위험 가능성이 있는 활동은 반드시 사전 검토 후 진행하기",
+ "\"AI 답변도 틀릴 수 있다\"는 검증 습관 지도하기",
+ "실험·실습 관련 AI 제안은 교사 확인 후 수행하게 하기",
+ "유해 콘텐츠를 만났을 때의 대처 방법 안내하기",
+ "학급 AI 안전 점검 체크리스트를 함께 만들기",
+ "과의존을 막기 위해 AI 사용 시간과 범위를 정해 운영하기",
+ "잘못된 답변(환각)을 발견하면 기록하고 공유하는 규칙 만들기"]},
+{num:"⑩",name:"투명성",mean:"AI 활용 여부를 정직하게 공개해요.",
+ opts:["보고서 끝에 AI 활용 내역을 한 줄로 기록하게 하기",
+ "AI 활용 범위를 과제 제출 기준에 포함하기",
+ "AI 도움받은 부분과 스스로 한 부분을 구분해 표시하기",
+ "AI 활용 과정(프롬프트)을 공유하는 발표 운영하기",
+ "정직한 공개가 불이익이 되지 않는 학급 문화 만들기",
+ "AI와 나눈 대화 기록을 과제와 함께 제출하게 하기",
+ "AI 활용 기준을 학기 초에 학생들과 함께 정하고 공지하기"]}
+];
+
+const PLEDGES=[
+"나는 AI를 활용할 때 학생의 존엄성과 선택권을 최우선으로 존중하겠습니다.",
+"나는 학생들이 AI의 답을 그대로 받아들이지 않고 스스로 검증하는 힘을 기르도록 돕겠습니다.",
+"나는 수업에서 개인정보 보호를 습관이 되도록 꾸준히 지도하겠습니다.",
+"나는 AI 활용의 최종 책임이 사람에게 있음을 학생들과 함께 실천하겠습니다.",
+"나는 AI 활용 여부를 정직하게 밝히는 투명한 교실 문화를 만들겠습니다.",
+"나는 모든 학생이 함께 배우고 협력하며 AI를 활용하는 수업을 만들겠습니다."
+];
+
+/* ================= STATE ================= */
+let selectedReqs=new Set();
+let selectedOpts={};
+let selectedPledges=new Set();
+
+/* ================= STEP 1 ================= */
+const grid=document.getElementById('reqGrid');
+REQS.forEach((r,i)=>{
+  const d=document.createElement('div');
+  d.className='req'; d.dataset.i=i;
+  d.innerHTML=`<div class="req-check">✓</div>
+    <div class="req-top"><div class="req-num">${r.num}</div><div class="req-name">${r.name}</div></div>
+    <div class="req-mean">${r.mean}</div>`;
+  d.onclick=()=>{
+    if(selectedReqs.has(i)){selectedReqs.delete(i);delete selectedOpts[i];d.classList.remove('on');}
+    else{selectedReqs.add(i);d.classList.add('on');}
+    updateCount();
+  };
+  grid.appendChild(d);
+});
+function updateCount(){
+  document.getElementById('countText').innerHTML=`선택한 핵심요건 <b>${selectedReqs.size}개</b>`;
+  document.getElementById('toStep2').disabled=selectedReqs.size===0;
+}
+document.getElementById('toStep2').onclick=()=>{buildStep2();go(2);};
+
+/* ================= STEP 2 ================= */
+function buildStep2(){
+  const area=document.getElementById('optArea'); area.innerHTML='';
+  [...selectedReqs].sort((a,b)=>a-b).forEach(i=>{
+    if(!selectedOpts[i])selectedOpts[i]=new Set();
+    const r=REQS[i];
+    const b=document.createElement('div'); b.className='block'; b.dataset.i=i;
+    b.innerHTML=`<div class="block-head">
+        <div class="req-num">${r.num}</div><div class="req-name">${r.name}</div>
+        <span class="pick-state" id="ps${i}">0 / 2 선택</span></div>
+      <p class="hint">${r.mean} — 1~2가지를 선택하세요.</p>`;
+    r.opts.forEach((o,j)=>{
+      const od=document.createElement('div');
+      od.className='opt'+(selectedOpts[i].has(j)?' on':'');
+      od.innerHTML=`<div class="opt-box">✓</div><div>${o}</div>`;
+      od.onclick=()=>{
+        if(selectedOpts[i].has(j))selectedOpts[i].delete(j);
+        else{ if(selectedOpts[i].size>=2){toast('요건별 최대 2가지까지 선택할 수 있어요');return;} selectedOpts[i].add(j); }
+        refreshBlock(i,b);
+      };
+      b.appendChild(od);
+    });
+    area.appendChild(b);
+    refreshBlock(i,b);
+  });
+  checkStep2();
+}
+function refreshBlock(i,b){
+  const n=selectedOpts[i].size;
+  const ps=document.getElementById('ps'+i);
+  ps.textContent=`${n} / 2 선택`;
+  ps.classList.toggle('ok',n>=1);
+  b.querySelectorAll('.opt').forEach((od,j)=>{
+    od.classList.toggle('on',selectedOpts[i].has(j));
+    od.classList.toggle('dim',n>=2&&!selectedOpts[i].has(j));
+  });
+  checkStep2();
+}
+function checkStep2(){
+  const ok=[...selectedReqs].every(i=>selectedOpts[i]&&selectedOpts[i].size>=1);
+  document.getElementById('toStep3').disabled=!ok;
+}
+document.getElementById('toStep3').onclick=()=>go(3);
+
+/* ================= STEP 3 ================= */
+const pArea=document.getElementById('pledgeOpts');
+PLEDGES.forEach((p,i)=>{
+  const d=document.createElement('div'); d.className='opt popt';
+  d.innerHTML=`<div class="opt-box">✓</div><div>${p}</div>`;
+  d.onclick=()=>{
+    if(selectedPledges.has(i))selectedPledges.delete(i); else selectedPledges.add(i);
+    d.classList.toggle('on');
+    checkStep3();
+  };
+  pArea.appendChild(d);
+});
+document.getElementById('customPledge').addEventListener('input',checkStep3);
+function checkStep3(){
+  const ok=selectedPledges.size>0||document.getElementById('customPledge').value.trim().length>0;
+  document.getElementById('toStep4').disabled=!ok;
+}
+document.getElementById('toStep4').onclick=()=>{buildCert();go(4);fitSheet();};
+
+/* ================= STEP 4 : 다짐서 생성 ================= */
+function buildCert(){
+  const badges=document.getElementById('certBadges'); badges.innerHTML='';
+  const acts=document.getElementById('certActs'); acts.innerHTML='';
+  [...selectedReqs].sort((a,b)=>a-b).forEach(i=>{
+    const r=REQS[i];
+    const bd=document.createElement('span'); bd.className='a4-badge'; bd.textContent=`${r.num} ${r.name}`;
+    badges.appendChild(bd);
+    const g=document.createElement('div'); g.className='a4-group';
+    g.innerHTML=`<div class="a4-group-name"><span class="n">${r.num}</span>${r.name}</div>`;
+    [...selectedOpts[i]].sort((a,b)=>a-b).forEach(j=>{
+      const it=document.createElement('div'); it.className='a4-act'; it.textContent=r.opts[j];
+      g.appendChild(it);
+    });
+    acts.appendChild(g);
+  });
+  const pl=document.getElementById('certPledges'); pl.innerHTML='';
+  [...selectedPledges].sort((a,b)=>a-b).forEach(i=>{
+    const d=document.createElement('div'); d.className='a4-pledge'; d.textContent=PLEDGES[i];
+    pl.appendChild(d);
+  });
+  const custom=document.getElementById('customPledge').value.trim();
+  if(custom){
+    const d=document.createElement('div'); d.className='a4-pledge'; d.textContent=custom;
+    pl.appendChild(d);
+  }
+  const name=document.getElementById('userName').value.trim();
+  const school=document.getElementById('userSchool').value.trim();
+  document.getElementById('certName').textContent=name||'＿＿＿＿＿＿';
+  document.getElementById('certSchool').textContent=school;
+  const now=new Date();
+  document.getElementById('certDate').textContent=`${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일`;
+}
+
+/* ===== 화면 폭에 맞춰 A4 미리보기 축소 ===== */
+function fitSheet(){
+  const scaler=document.getElementById('sheetScaler');
+  const sheet=document.getElementById('sheet');
+  const avail=Math.min(document.querySelector('.wrap').clientWidth, window.innerWidth-40);
+  const scale=Math.min(1, avail/794);
+  scaler.style.transform=`scale(${scale})`;
+  scaler.style.height=(sheet.offsetHeight*scale)+'px';
+}
+window.addEventListener('resize',()=>{
+  if(document.getElementById('page4').classList.contains('show'))fitSheet();
+});
+
+/* ===== PNG 저장 (다운로드 + 미리보기 폴백) ===== */
+function savePNG(){
+  const sheet=document.getElementById('sheet');
+  const scaler=document.getElementById('sheetScaler');
+  toast('이미지를 만들고 있어요…');
+
+  // 캡처 동안 축소 해제 (변형된 상태로 캡처되는 문제 방지)
+  const prevTransform=scaler.style.transform;
+  const prevHeight=scaler.style.height;
+  scaler.style.transform='none';
+  scaler.style.height='auto';
+
+  html2canvas(sheet,{
+    scale:2,
+    backgroundColor:'#ffffff',
+    useCORS:true,
+    logging:false,
+    windowWidth:900
+  }).then(canvas=>{
+    scaler.style.transform=prevTransform;
+    scaler.style.height=prevHeight;
+    const dataUrl=canvas.toDataURL('image/png');
+
+    // 1) 자동 다운로드 시도
+    try{
+      const a=document.createElement('a');
+      a.download='인공지능_윤리_실천_다짐서.png';
+      a.href=dataUrl;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }catch(e){/* 무시 - 아래 미리보기로 대체 */}
+
+    // 2) 항상 미리보기 오버레이 표시 (다운로드가 차단되는 환경 대비)
+    document.getElementById('pngPreview').src=dataUrl;
+    document.getElementById('pngDownload').href=dataUrl;
+    document.getElementById('pngOverlay').classList.add('show');
+    toast('이미지 완성! 저장되지 않았다면 미리보기에서 저장하세요');
+  }).catch(err=>{
+    scaler.style.transform=prevTransform;
+    scaler.style.height=prevHeight;
+    toast('이미지 생성에 실패했어요. 잠시 후 다시 시도해 주세요.');
+    console.error(err);
+  });
+}
+function closeOverlay(){document.getElementById('pngOverlay').classList.remove('show');}
+document.getElementById('pngOverlay').addEventListener('click',e=>{
+  if(e.target.id==='pngOverlay')closeOverlay();
+});
+
+/* ================= NAV ================= */
+function go(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+  document.getElementById('page'+n).classList.add('show');
+  document.querySelectorAll('.pstep').forEach(s=>{
+    const p=+s.dataset.p;
+    s.classList.toggle('active',p===n);
+    s.classList.toggle('done',p<n);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(n===4)requestAnimationFrame(fitSheet);
+}
+function resetAll(){
+  if(!confirm('모든 선택을 지우고 처음부터 다시 시작할까요?'))return;
+  selectedReqs.clear(); selectedOpts={}; selectedPledges.clear();
+  document.querySelectorAll('.req').forEach(d=>d.classList.remove('on'));
+  document.querySelectorAll('.popt').forEach(d=>d.classList.remove('on'));
+  document.getElementById('customPledge').value='';
+  document.getElementById('userName').value='';
+  document.getElementById('userSchool').value='';
+  updateCount(); checkStep3();
+  go(1);
+}
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
+go(1);
+</script>
+</body>
+</html>
